@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Luthier Elite | The 2025 Excel Series</title>
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+<!-- Material Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+<!-- Swiper -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+<!-- AOS -->
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css"/>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          gold: '#B89A67',
+          'gold-light': '#D4B896',
+          dark:   '#0a0a0a',
+          dark2:  '#0d0d0d',
+          dark3:  '#111111',
+          dark4:  '#141414',
+        },
+        fontFamily: {
+          serif: ['Libre Caslon Text', 'Georgia', 'serif'],
+          sans:  ['Hanken Grotesk', 'system-ui', 'sans-serif'],
+        },
+      }
+    }
+  }
+</script>
+
+<style>
+  /* ── Base ── */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    vertical-align: middle;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: #0a0a0a; }
+  ::-webkit-scrollbar-thumb { background: #B89A67; border-radius: 2px; }
+
+  /* ── Marquee ── */
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .marquee-inner { animation: marquee 26s linear infinite; width: max-content; }
+  .marquee-inner:hover { animation-play-state: paused; }
+
+  /* ── Scroll indicator pulse ── */
+  @keyframes scrollPulse {
+    0%   { transform: translateY(-100%); opacity: 0; }
+    50%  { opacity: 1; }
+    100% { transform: translateY(200%); opacity: 0; }
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%; height: 40%;
+    background: #B89A67;
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* ── Product card border glow ── */
+  .product-card { position: relative; }
+  .product-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid transparent;
+    transition: border-color .35s;
+    pointer-events: none;
+  }
+  .product-card:hover::after { border-color: #B89A67; }
+
+  /* ── Collection overlay gradient ── */
+  .collection-overlay {
+    background: linear-gradient(to top,
+      rgba(0,0,0,.90) 0%,
+      rgba(0,0,0,.40) 50%,
+      rgba(0,0,0,.10) 100%);
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ── Swiper arrows ── */
+  .swiper-button-prev::after,
+  .swiper-button-next::after {
+    font-size: 18px !important;
+    color: #B89A67 !important;
+  }
+  .swiper-button-prev,
+  .swiper-button-next {
+    width: 44px !important;
+    height: 44px !important;
+    border: 1px solid #B89A67 !important;
+    top: 38% !important;
+  }
+  .swiper-button-prev { left: 0 !important; }
+  .swiper-button-next { right: 0 !important; }
+
+  /* ── Nav link hover underline ── */
+  .nav-link {
+    position: relative;
+    padding-bottom: 2px;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0; bottom: 0;
+    height: 1px;
+    width: 0;
+    background: #B89A67;
+    transition: width .3s ease;
+  }
+  .nav-link:hover::after { width: 100%; }
+
+  /* ── AOS base fix ── */
+  [data-aos] { transition-property: opacity, transform !important; }
+
+  /* ══════════════════════════════
+     MOBILE OPTIMIZATIONS
+  ══════════════════════════════ */
+
+  /* Hide swiper arrows on small screens — use swipe instead */
+  @media (max-width: 639px) {
+    .swiper-button-prev,
+    .swiper-button-next { display: none !important; }
+  }
+
+  /* On touch devices: cards always full color, Quick View always visible */
+  @media (hover: none) {
+    .product-card img {
+      filter: none !important;
+      -webkit-filter: none !important;
+    }
+    .touch-quick-view { transform: translateY(0) !important; }
+  }
+
+  /* Swiper pagination dots */
+  .swiper-pagination-bullet {
+    background: rgba(255,255,255,0.3) !important;
+    opacity: 1 !important;
+  }
+  .swiper-pagination-bullet-active {
+    background: #B89A67 !important;
+    width: 20px !important;
+    border-radius: 2px !important;
+  }
+
+  /* Tap highlight suppression */
+  a, button { -webkit-tap-highlight-color: transparent; }
+
+  /* Safe area insets for notched/island phones */
+  @supports (padding: max(0px)) {
+    header { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+    footer { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+  }
+</style>
+</head>
+
+<body class="bg-dark text-white font-sans antialiased selection:bg-gold selection:text-black overflow-x-hidden">
+
+<!-- ═══════════════════════════════════════
+     HEADER
+════════════════════════════════════════ -->
+<header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 py-6">
+  <div class="max-w-[1600px] mx-auto px-6 md:px-14 flex items-center justify-between">
+
+    <!-- Hamburger -->
+    <button onclick="toggleDrawer()" class="p-2 -ml-2 text-white hover:text-gold transition-colors">
+      <span class="material-symbols-outlined text-[26px]">menu</span>
+    </button>
+
+    <!-- Logo (absolute center) -->
+    <a href="#" class="absolute left-1/2 -translate-x-1/2 font-serif text-lg tracking-[0.35em] uppercase text-white hover:text-gold transition-colors">
+      Luthier&nbsp;Elite
+    </a>
+
+    <!-- Right -->
+    <div class="flex items-center gap-2 md:gap-4">
+      <button class="p-2 text-white hover:text-gold transition-colors hidden sm:block">
+        <span class="material-symbols-outlined text-[22px]">search</span>
+      </button>
+      <button class="p-2 -mr-2 text-white hover:text-gold transition-colors relative">
+        <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+        <span class="absolute top-1 right-1 w-[6px] h-[6px] bg-gold rounded-full"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════
+     NAVIGATION DRAWER
+════════════════════════════════════════ -->
+<div id="drawer-overlay"
+     class="fixed inset-0 bg-black/75 z-[55] opacity-0 pointer-events-none transition-opacity duration-500 backdrop-blur-sm"
+     onclick="toggleDrawer()"></div>
+
+<aside id="drawer"
+       class="fixed inset-y-0 left-0 z-[60] flex flex-col p-10 md:p-14
+              bg-dark2 border-r border-white/10
+              w-full max-w-[340px]
+              -translate-x-full transition-transform duration-500 ease-in-out">
+
+  <div class="flex justify-between items-center mb-14">
+    <span class="font-serif text-base tracking-[0.25em] uppercase text-white/80">Navigation</span>
+    <button onclick="toggleDrawer()" class="text-white/60 hover:text-gold transition-colors">
+      <span class="material-symbols-outlined text-3xl">close</span>
+    </button>
+  </div>
+
+  <nav class="flex flex-col">
+    <a href="#" class="font-serif text-3xl text-white hover:text-gold transition-colors duration-300 border-b border-white/10 py-5">Guitars</a>
+    <a href="#" class="font-serif text-3xl text-white/40 hover:text-white transition-colors duration-300 border-b border-white/10 py-5">Collections</a>
+    <a href="#" class="font-serif text-3xl text-white/40 hover:text-white transition-colors duration-300 border-b border-white/10 py-5">Heritage</a>
+    <a href="#" class="font-serif text-3xl text-white/40 hover:text-white transition-colors duration-300 border-b border-white/10 py-5">Artists</a>
+    <a href="#" class="font-serif text-3xl text-white/40 hover:text-white transition-colors duration-300 py-5">Contact</a>
+  </nav>
+
+  <div class="mt-auto pt-8 border-t border-white/10">
+    <p class="text-[10px] uppercase tracking-[0.2em] text-white/30 mb-4">Follow</p>
+    <div class="flex gap-6 text-sm text-white/50">
+      <a class="hover:text-gold transition-colors" href="#">Instagram</a>
+      <a class="hover:text-gold transition-colors" href="#">YouTube</a>
+      <a class="hover:text-gold transition-colors" href="#">Facebook</a>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<section class="relative h-[100svh] w-full overflow-hidden bg-dark">
+
+  <!-- Background image with parallax -->
+  <img id="hero-img"
+       src="hero.jpg"
+       alt="Luthier Elite — The 2025 Excel Series"
+       class="absolute inset-0 w-full h-full object-cover object-center"
+       style="transform: scale(1.1) translateY(0); will-change: transform;"/>
+
+  <!-- Overlays -->
+  <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/50"></div>
+  <div class="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-transparent"></div>
+
+  <!-- Content -->
+  <div class="relative h-full max-w-[1600px] mx-auto px-6 md:px-14 flex flex-col justify-end pb-20 md:pb-28">
+
+    <div data-aos="fade-up" data-aos-duration="900">
+      <span class="inline-flex items-center gap-3 text-gold text-[11px] uppercase tracking-[0.25em] font-medium mb-6">
+        <span class="block w-8 h-px bg-gold"></span>
+        New Release &middot; 2025
+      </span>
+    </div>
+
+    <h1 data-aos="fade-up" data-aos-duration="1000" data-aos-delay="80"
+        class="font-serif text-[38px] sm:text-[62px] md:text-[90px] lg:text-[115px] xl:text-[130px]
+               leading-[0.9] tracking-tight text-white mb-8 md:mb-10 max-w-5xl">
+      The&nbsp;2025<br/>Excel&nbsp;Series.
+    </h1>
+
+    <div data-aos="fade-up" data-aos-duration="900" data-aos-delay="180"
+         class="flex flex-col sm:flex-row gap-4 sm:items-center">
+      <a href="#"
+         class="inline-flex items-center justify-center gap-3 bg-gold text-black
+                w-full sm:w-auto px-8 py-4 text-[12px] uppercase tracking-[0.18em] font-semibold
+                hover:bg-white transition-colors duration-300 min-h-[52px]">
+        Shop Now
+        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+      </a>
+      <a href="#"
+         class="text-white/60 text-[12px] uppercase tracking-[0.18em] font-medium
+                hover:text-white transition-colors text-center sm:text-left sm:ml-4 pt-1 min-h-[44px] flex items-center justify-center sm:justify-start">
+        Discover the Collection
+      </a>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-10 right-6 md:right-14 flex flex-col items-center gap-3">
+    <span class="text-[9px] uppercase tracking-[0.25em] text-white/30
+                 [writing-mode:vertical-rl] [text-orientation:mixed]">Scroll</span>
+    <div class="w-px h-14 bg-white/15 relative overflow-hidden scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     MARQUEE BANNER
+════════════════════════════════════════ -->
+<div class="bg-gold text-black py-[11px] overflow-hidden">
+  <div class="marquee-inner flex items-center gap-0">
+    <!-- First set -->
+    <span class="text-[10px] uppercase tracking-[0.22em] font-semibold px-8 shrink-0">Handcrafted in New York</span>
+    <span class="text-[10px] font-light opacity-50 shrink-0">&bull;</span>
+    <span class="text-[10px] uppercase tracking-[0.22em] font-semibold px-8 shrink-0">Since 1932</span>
+    <span class="text-[10px] font-light opacity-50 shrink-0">&bull;</span>
+    <span class="text-[10px] uppercase tracking-[0.22em] font-semibold px-8 shrink-0">Free Shipping on Orders Over $500</span>
+    <span class="text-[10px] font-light opacity-50 shrink-0">&bull;</span>
+    <span class="text-[10px] uppercase tracking-[0.22em] font-semibold px-8 shrink-0">The 2025 Excel Series — Now Available</span>
+    <span class="text-[10px] font-light opacity-50 shrink-0">&bull;</span>
+    <span class="text-[10px] uppercase tracking-[0.22em] font-semibold px-8 shrink-0">Limited Edition Runs</span>
+    <span class="text-[10px] font-light opacity-50 shrink-0">&bull;</span>
+    <!-- Duplicate for seamless loop -->
+    <span class="text-[10px] uppercase tracking-[0.22em] font-semibold px-8 shrink-0">Handcrafted in New York</span>
+    <span class="text-[10px] font-light opacity-50 shrink-0">&bull;</span>
+    <span class="text-[10px] uppercase tracking-[0.22em] font-semibold px-8 shrink-0">Since 1932</span>
+    <span class="text-[10px] font-light opacity-50 shrink-0">&bull;</span>
+    <span class="text-[10px] uppercase tracking-[0.22em] font-semibold px-8 shrink-0">Free Shipping on Orders Over $500</span>
+    <span class="text-[10px] font-light opacity-50 shrink-0">&bull;</span>
+    <span class="text-[10px] uppercase tracking-[0.22em] font-semibold px-8 shrink-0">The 2025 Excel Series — Now Available</span>
+    <span class="text-[10px] font-light opacity-50 shrink-0">&bull;</span>
+    <span class="text-[10px] uppercase tracking-[0.22em] font-semibold px-8 shrink-0">Limited Edition Runs</span>
+    <span class="text-[10px] font-light opacity-50 shrink-0">&bull;</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     NEW ARRIVALS — Swiper Carousel
+════════════════════════════════════════ -->
+<section class="bg-dark2 py-16 md:py-24 lg:py-32">
+  <div class="max-w-[1600px] mx-auto">
+
+    <!-- Section header -->
+    <div class="px-4 sm:px-6 md:px-14 flex justify-between items-end mb-10 md:mb-12" data-aos="fade-up">
+      <div>
+        <span class="text-gold text-[11px] uppercase tracking-[0.22em] mb-3 block">2025 Collection</span>
+        <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl text-white">New Arrivals</h2>
+      </div>
+      <a href="#" class="nav-link hidden md:block text-[11px] uppercase tracking-[0.18em] text-white/40 hover:text-gold transition-colors">
+        View All
+      </a>
+    </div>
+
+    <!-- Swiper wrapper — extra padding for arrows on desktop -->
+    <div class="px-4 sm:px-10 md:px-20 relative">
+      <div class="swiper product-swiper pb-12 sm:pb-0">
+        <div class="swiper-wrapper">
+
+          <!-- Card 1 -->
+          <div class="swiper-slide">
+            <div class="product-card group cursor-pointer" data-aos="fade-up" data-aos-delay="0">
+              <div class="bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
+                <img src="https://lh3.googleusercontent.com/aida/AP1WRLtoTm4bJ0h7c9iK2GStqn2EST0P2O2br50MfByFEqNcbaRbFF6KQf1CLoKcZ1xUtdxWXmqL82W2323sMxioU1yWH737boQt3Zt7FzTUzqjz8ReGWdB4IpONZwujeYkrS2OwCwjkm3sQwFUomaumkM-AFaUKsmELxlU3h23occk8G2a_adRuR7ZgHEjnyUDhj0jkLYHq6ROjvE9250wj-w0QSSPyIFA4aAHdCT3ywaI3x_l_5y8YALv_jGog"
+                     alt="Excel SS Limited"
+                     class="w-full h-full object-contain p-8 transition-all duration-700
+                            group-hover:scale-105 sm:grayscale sm:brightness-75
+                            sm:group-hover:grayscale-0 sm:group-hover:brightness-100"/>
+                <div class="touch-quick-view absolute inset-x-0 bottom-0 bg-gold text-black
+                            text-center py-3 text-[11px] uppercase tracking-[0.18em] font-semibold
+                            sm:translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                  Quick View
+                </div>
+              </div>
+              <h4 class="text-white text-sm font-medium mb-1">Excel SS Limited</h4>
+              <p class="text-white/35 text-[11px] mb-2">Semi-Hollow &middot; Honey Sunburst</p>
+              <p class="text-gold text-sm font-medium">$2,199</p>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="swiper-slide">
+            <div class="product-card group cursor-pointer" data-aos="fade-up" data-aos-delay="60">
+              <div class="bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
+                <img src="https://lh3.googleusercontent.com/aida/AP1WRLs-W_lslz_YdhpudMwq266nMvZpM7lOWgqmELsZGquXKVE7m_B_YDqnbefM-g_re-F68n4vMzQzzdExFjMrv6uBKeyeq0qfs2hDwze8qZBnKsZYvNwubaPfIzPbHO3KTGB5xYBrrEwWDf6fmEoe1CBJTeaK9qUeDuKkXY8T4pmr7wwI273GP9XmB2usJ0hll5K-Ylu3I89nnFTvAXtu6CzqqyPdKc1M6lKY0UjsknW_RVHRbwwA3JJBI8nV"
+                     alt="Deluxe Atlantic"
+                     class="w-full h-full object-contain p-8 transition-all duration-700
+                            group-hover:scale-105 sm:grayscale sm:brightness-75
+                            sm:group-hover:grayscale-0 sm:group-hover:brightness-100"/>
+                <div class="touch-quick-view absolute inset-x-0 bottom-0 bg-gold text-black
+                            text-center py-3 text-[11px] uppercase tracking-[0.18em] font-semibold
+                            sm:translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                  Quick View
+                </div>
+              </div>
+              <h4 class="text-white text-sm font-medium mb-1">Deluxe Atlantic</h4>
+              <p class="text-white/35 text-[11px] mb-2">Solid Body &middot; Midnight Blue</p>
+              <p class="text-gold text-sm font-medium">$1,899</p>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="swiper-slide">
+            <div class="product-card group cursor-pointer" data-aos="fade-up" data-aos-delay="120">
+              <div class="bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
+                <img src="https://lh3.googleusercontent.com/aida/AP1WRLtmpr9cLdeBlha8UscvcEHfYbgnrgflmFjV2LdwswtEieyouBziavFUuuiTiNSsewPH3U3CIIh9TNR_eGnR3wFv1wpbvgB8Wq29GjAcadKPtyefwEjjQQxCEx0RIVjwF-V_JizRd3wsCNgUDtfws4jYovzPiuquKzf9zLman99AqRtHzNi60oFZ8gO1V_AJL-N095gTzPGaMcOZMkie55kTBM_UtzwsG2EYVsy7OOYBTVBNdfsc6dfhBEQ"
+                     alt="Excel 16 Jazz"
+                     class="w-full h-full object-contain p-8 transition-all duration-700
+                            group-hover:scale-105 sm:grayscale sm:brightness-75
+                            sm:group-hover:grayscale-0 sm:group-hover:brightness-100"/>
+                <div class="touch-quick-view absolute inset-x-0 bottom-0 bg-gold text-black
+                            text-center py-3 text-[11px] uppercase tracking-[0.18em] font-semibold
+                            sm:translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                  Quick View
+                </div>
+              </div>
+              <h4 class="text-white text-sm font-medium mb-1">Excel 16 Jazz</h4>
+              <p class="text-white/35 text-[11px] mb-2">Hollow Body &middot; Vintage Sunburst</p>
+              <p class="text-gold text-sm font-medium">$2,499</p>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="swiper-slide">
+            <div class="product-card group cursor-pointer" data-aos="fade-up" data-aos-delay="180">
+              <div class="bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
+                <img src="https://lh3.googleusercontent.com/aida/AP1WRLtcU7wK9Uwvbt_Hcenw7a7_-7NTX0jD1EfpcsDDa3Hq_e1NpWmzSjr-7i_JRigbBmKp6tG87AfoOZ_x-tj4PfURbJCC9mkeR2IRKq_D-_oz8zYUZU0OP4__J3_2DCKSjDk8qBJrJDw_v5zcwyAiAyRroac-TPxU_OqNKASGnJjxoVInWGJ49DTDX_RGES2vczTfkVIfMUTLhawZexTUj8TIUX1LDxu0tqpMWQXuzfpcTOvfYrwlbmoT6h0"
+                     alt="Premier Gramercy"
+                     class="w-full h-full object-contain p-8 transition-all duration-700
+                            group-hover:scale-105 sm:grayscale sm:brightness-75
+                            sm:group-hover:grayscale-0 sm:group-hover:brightness-100"/>
+                <div class="touch-quick-view absolute inset-x-0 bottom-0 bg-gold text-black
+                            text-center py-3 text-[11px] uppercase tracking-[0.18em] font-semibold
+                            sm:translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                  Quick View
+                </div>
+              </div>
+              <h4 class="text-white text-sm font-medium mb-1">Premier Gramercy</h4>
+              <p class="text-white/35 text-[11px] mb-2">Acoustic &middot; Natural Blonde</p>
+              <p class="text-gold text-sm font-medium">$1,499</p>
+            </div>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="swiper-slide">
+            <div class="product-card group cursor-pointer" data-aos="fade-up" data-aos-delay="240">
+              <div class="bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
+                <img src="https://lh3.googleusercontent.com/aida/AP1WRLtoTm4bJ0h7c9iK2GStqn2EST0P2O2br50MfByFEqNcbaRbFF6KQf1CLoKcZ1xUtdxWXmqL82W2323sMxioU1yWH737boQt3Zt7FzTUzqjz8ReGWdB4IpONZwujeYkrS2OwCwjkm3sQwFUomaumkM-AFaUKsmELxlU3h23occk8G2a_adRuR7ZgHEjnyUDhj0jkLYHq6ROjvE9250wj-w0QSSPyIFA4aAHdCT3ywaI3x_l_5y8YALv_jGog"
+                     alt="Excel DC Standard"
+                     class="w-full h-full object-contain p-8 transition-all duration-700
+                            group-hover:scale-105 sm:grayscale sm:brightness-75
+                            sm:group-hover:grayscale-0 sm:group-hover:brightness-100"/>
+                <div class="touch-quick-view absolute inset-x-0 bottom-0 bg-gold text-black
+                            text-center py-3 text-[11px] uppercase tracking-[0.18em] font-semibold
+                            sm:translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                  Quick View
+                </div>
+              </div>
+              <h4 class="text-white text-sm font-medium mb-1">Excel DC Standard</h4>
+              <p class="text-white/35 text-[11px] mb-2">Semi-Hollow &middot; Cherry Red</p>
+              <p class="text-gold text-sm font-medium">$1,799</p>
+            </div>
+          </div>
+
+        </div><!-- /swiper-wrapper -->
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-pagination sm:hidden"></div>
+      </div><!-- /swiper -->
+    </div>
+
+    <div class="px-4 sm:px-6 md:px-14 mt-8 md:hidden">
+      <a href="#" class="text-[12px] uppercase tracking-[0.18em] text-white/40 hover:text-gold transition-colors border-b border-white/15 pb-1 min-h-[44px] inline-flex items-end">View All</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     COLLECTIONS GRID
+════════════════════════════════════════ -->
+<section class="bg-dark py-16 md:py-24 lg:py-32">
+  <div class="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-14">
+
+    <div class="mb-10 md:mb-14" data-aos="fade-up">
+      <span class="text-gold text-[11px] uppercase tracking-[0.22em] mb-3 block">Our Instruments</span>
+      <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl text-white">Shop by Category</h2>
+    </div>
+
+    <!-- Top row: 2 equal cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+
+      <!-- Hollow Bodies -->
+      <div class="collection-card group relative overflow-hidden cursor-pointer" data-aos="fade-up" data-aos-delay="0">
+        <div class="aspect-[3/2] sm:aspect-[4/3] overflow-hidden relative">
+          <img src="https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?auto=format&fit=crop&w=1400&q=90"
+               alt="Hollow Bodies"
+               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105
+                      brightness-75 group-hover:brightness-60"/>
+          <div class="collection-overlay"></div>
+          <div class="absolute inset-0 flex flex-col justify-end p-5 sm:p-8 md:p-10">
+            <span class="text-gold text-[10px] uppercase tracking-[0.22em] mb-2">Series 01</span>
+            <h3 class="font-serif text-2xl sm:text-3xl md:text-4xl text-white mb-3 md:mb-4">Hollow Bodies</h3>
+            <a href="#"
+               class="inline-flex items-center gap-2 text-gold text-[11px] uppercase tracking-[0.18em]
+                      opacity-0 group-hover:opacity-100 transition-all duration-300
+                      translate-y-2 group-hover:translate-y-0">
+              Explore <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Semi-Hollows -->
+      <div class="collection-card group relative overflow-hidden cursor-pointer" data-aos="fade-up" data-aos-delay="100">
+        <div class="aspect-[3/2] sm:aspect-[4/3] overflow-hidden relative">
+          <img src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1400&q=90"
+               alt="Semi-Hollows"
+               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105
+                      brightness-75 group-hover:brightness-60"/>
+          <div class="collection-overlay"></div>
+          <div class="absolute inset-0 flex flex-col justify-end p-5 sm:p-8 md:p-10">
+            <span class="text-gold text-[10px] uppercase tracking-[0.22em] mb-2">Series 02</span>
+            <h3 class="font-serif text-2xl sm:text-3xl md:text-4xl text-white mb-3 md:mb-4">Semi-Hollows</h3>
+            <a href="#"
+               class="inline-flex items-center gap-2 text-gold text-[11px] uppercase tracking-[0.18em]
+                      opacity-0 group-hover:opacity-100 transition-all duration-300
+                      translate-y-2 group-hover:translate-y-0">
+              Explore <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom row: 2 equal cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+      <!-- Solid Bodies -->
+      <div class="collection-card group relative overflow-hidden cursor-pointer" data-aos="fade-up" data-aos-delay="200">
+        <div class="aspect-[3/2] sm:aspect-[4/3] overflow-hidden relative">
+          <img src="https://images.unsplash.com/photo-1525201548942-d8732f6617a0?auto=format&fit=crop&w=1400&q=90"
+               alt="Solid Bodies"
+               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105
+                      brightness-75 group-hover:brightness-60"/>
+          <div class="collection-overlay"></div>
+          <div class="absolute inset-0 flex flex-col justify-end p-5 sm:p-8 md:p-10">
+            <span class="text-gold text-[10px] uppercase tracking-[0.22em] mb-2">Series 03</span>
+            <h3 class="font-serif text-2xl sm:text-3xl md:text-4xl text-white mb-3 md:mb-4">Solid Bodies</h3>
+            <a href="#"
+               class="inline-flex items-center gap-2 text-gold text-[11px] uppercase tracking-[0.18em]
+                      opacity-0 group-hover:opacity-100 transition-all duration-300
+                      translate-y-2 group-hover:translate-y-0">
+              Explore <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acoustics -->
+      <div class="collection-card group relative overflow-hidden cursor-pointer" data-aos="fade-up" data-aos-delay="300">
+        <div class="aspect-[3/2] sm:aspect-[4/3] overflow-hidden relative">
+          <img src="acoustic.jpg"
+               alt="Acoustics"
+               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105
+                      brightness-75 group-hover:brightness-60"/>
+          <div class="collection-overlay"></div>
+          <div class="absolute inset-0 flex flex-col justify-end p-5 sm:p-8 md:p-10">
+            <span class="text-gold text-[10px] uppercase tracking-[0.22em] mb-2">Series 04</span>
+            <h3 class="font-serif text-2xl sm:text-3xl md:text-4xl text-white mb-3 md:mb-4">Acoustics</h3>
+            <a href="#"
+               class="inline-flex items-center gap-2 text-gold text-[11px] uppercase tracking-[0.18em]
+                      opacity-0 group-hover:opacity-100 transition-all duration-300
+                      translate-y-2 group-hover:translate-y-0">
+              Explore <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     HERITAGE / BRAND STORY
+════════════════════════════════════════ -->
+<section class="bg-dark">
+  <div class="grid grid-cols-1 lg:grid-cols-2 min-h-[85vh]">
+
+    <!-- Photo -->
+    <div class="relative h-[55vw] lg:h-auto order-1">
+      <img src="https://lh3.googleusercontent.com/aida/AP1WRLvvhzuHywUNhvWKnZFu5SiV7GFSJo3MvLu-S1BuDcqUwnUXItqc5FuA56-3mdGWIX1MFlC4uPCgp6ZHCMcMTz42Sw3ChxIgXFhBf5Ej4s8clq-NYQlQh9inVhNapARTlrQp-kb3_VPbg9Lr81tMm3wcG97HfElfYRONTNpSZo860cbClT-DSAq6FMJUU4R4DqifLgoKci8Obsvj3l6vcs6_Iis_QxWECC5VEvtAuBgZPs52kIC9clIYYg8"
+           alt="Heritage Workshop"
+           class="w-full h-full object-cover grayscale opacity-75"/>
+      <div class="absolute inset-0 bg-gradient-to-r from-transparent to-black/40 lg:block hidden"></div>
+    </div>
+
+    <!-- Text panel -->
+    <div class="bg-dark2 flex items-center order-2">
+      <div class="px-6 sm:px-10 md:px-16 lg:px-20 py-14 md:py-20 lg:py-24 max-w-lg" data-aos="fade-left" data-aos-duration="1000">
+        <span class="inline-flex items-center gap-3 text-gold text-[11px] uppercase tracking-[0.22em] mb-10">
+          <span class="block w-8 h-px bg-gold"></span>
+          Our Story
+        </span>
+        <h2 class="font-serif text-5xl md:text-6xl text-white leading-[1] tracking-tight mb-8">
+          Artisanal<br/>Heritage<br/>Since 1932.
+        </h2>
+        <p class="text-white/55 text-[15px] leading-[1.8] mb-10 max-w-sm">
+          From the historic workshops of Manhattan to the world's most prestigious stages, we have remained committed to the pursuit of acoustic perfection. Every Luthier Elite instrument is a testament to nearly a century of uncompromising craftsmanship.
+        </p>
+        <a href="#"
+           class="inline-flex items-center gap-3 border border-gold/40 text-gold
+                  px-8 py-4 text-[11px] uppercase tracking-[0.18em]
+                  hover:bg-gold hover:text-black transition-all duration-300">
+          Read Our Story
+          <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     CALLOUT BAND
+════════════════════════════════════════ -->
+<section class="bg-gold py-14 md:py-20 lg:py-24" data-aos="fade-up">
+  <div class="max-w-[1600px] mx-auto px-5 sm:px-6 md:px-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 md:gap-10">
+    <div>
+      <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl text-black leading-tight mb-3">
+        Crafted for those<br/>who demand the best.
+      </h2>
+      <p class="text-black/60 text-base max-w-md">
+        Every instrument is individually inspected and set up by our master luthiers before it reaches your hands.
+      </p>
+    </div>
+    <a href="#"
+       class="inline-flex items-center justify-center gap-3 bg-black text-white
+              w-full md:w-auto px-10 py-5 text-[12px] uppercase tracking-[0.18em] font-semibold
+              hover:bg-white hover:text-black transition-colors duration-300 shrink-0 min-h-[54px]">
+      Shop the Excel Series
+      <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+    </a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     NEWSLETTER
+════════════════════════════════════════ -->
+<section class="bg-dark2 py-16 md:py-24 lg:py-32 border-t border-white/[0.06]">
+  <div class="max-w-md mx-auto px-6 text-center" data-aos="fade-up">
+    <span class="text-gold text-[13px] uppercase tracking-[0.22em] mb-4 block">Exclusive Access</span>
+    <h2 class="font-serif text-4xl md:text-5xl text-white mb-5">The Inner&nbsp;Circle.</h2>
+    <p class="text-white/55 text-base leading-relaxed mb-10">
+      Sign up to receive exclusive access to limited runs, private showcase events, and the latest from our workshop.
+    </p>
+    <form class="flex flex-col sm:flex-row w-full gap-0">
+      <input type="email"
+             placeholder="Your email address"
+             class="flex-1 min-w-0 bg-transparent border border-white/20 sm:border-r-0
+                    px-5 py-4 text-base text-white placeholder:text-white/35
+                    focus:outline-none focus:border-gold transition-colors"/>
+      <button type="submit"
+              class="bg-gold text-black px-7 py-4 text-[12px] uppercase
+                     tracking-[0.18em] font-semibold hover:bg-white transition-colors duration-300
+                     min-h-[54px] shrink-0">
+        Subscribe
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer class="bg-[#070707] border-t border-white/[0.07] pt-16 pb-8">
+  <div class="max-w-[1600px] mx-auto px-6 md:px-14">
+
+    <!-- Top -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-10 md:gap-16 pb-14 border-b border-white/[0.08]">
+
+      <!-- Brand -->
+      <div class="col-span-2 sm:col-span-4 lg:col-span-1">
+        <div class="font-serif text-2xl tracking-[0.35em] uppercase text-white mb-5">L.E.</div>
+        <p class="text-white/55 text-base leading-[1.8] max-w-[220px]">
+          Crafting legacies since 1932. Precision engineering meets vintage soul.
+        </p>
+        <div class="flex gap-4 mt-6">
+          <a href="#" class="w-9 h-9 border border-white/15 flex items-center justify-center text-white/40 hover:border-gold hover:text-gold transition-colors">
+            <span class="material-symbols-outlined text-[16px]">link</span>
+          </a>
+          <a href="#" class="w-9 h-9 border border-white/15 flex items-center justify-center text-white/40 hover:border-gold hover:text-gold transition-colors">
+            <span class="material-symbols-outlined text-[16px]">play_circle</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Guitars -->
+      <div>
+        <h5 class="text-[13px] uppercase tracking-[0.18em] text-white/50 mb-6">Guitars</h5>
+        <nav class="flex flex-col gap-3 text-[15px] text-white/65">
+          <a class="hover:text-gold transition-colors" href="#">Hollow Bodies</a>
+          <a class="hover:text-gold transition-colors" href="#">Semi-Hollows</a>
+          <a class="hover:text-gold transition-colors" href="#">Solid Bodies</a>
+          <a class="hover:text-gold transition-colors" href="#">Acoustics</a>
+        </nav>
+      </div>
+
+      <!-- Company -->
+      <div>
+        <h5 class="text-[13px] uppercase tracking-[0.18em] text-white/50 mb-6">Company</h5>
+        <nav class="flex flex-col gap-3 text-[15px] text-white/65">
+          <a class="hover:text-gold transition-colors" href="#">Our Story</a>
+          <a class="hover:text-gold transition-colors" href="#">Artists</a>
+          <a class="hover:text-gold transition-colors" href="#">Dealers</a>
+          <a class="hover:text-gold transition-colors" href="#">Press</a>
+        </nav>
+      </div>
+
+      <!-- Support -->
+      <div>
+        <h5 class="text-[13px] uppercase tracking-[0.18em] text-white/50 mb-6">Support</h5>
+        <nav class="flex flex-col gap-3 text-[15px] text-white/65">
+          <a class="hover:text-gold transition-colors" href="#">Warranty</a>
+          <a class="hover:text-gold transition-colors" href="#">Shipping</a>
+          <a class="hover:text-gold transition-colors" href="#">Returns</a>
+          <a class="hover:text-gold transition-colors" href="#">Contact</a>
+        </nav>
+      </div>
+
+    </div>
+
+    <!-- Bottom -->
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-8">
+      <p class="text-[13px] uppercase tracking-[0.12em] text-white/40">
+        &copy; 2025 Luthier Elite. All rights reserved.
+      </p>
+      <div class="flex gap-7 text-[13px] uppercase tracking-[0.12em] text-white/40">
+        <a class="hover:text-white/50 transition-colors" href="#">Privacy</a>
+        <a class="hover:text-white/50 transition-colors" href="#">Terms</a>
+        <a class="hover:text-white/50 transition-colors" href="#">Instagram</a>
+        <a class="hover:text-white/50 transition-colors" href="#">YouTube</a>
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<script>
+  /* ── AOS ── */
+  AOS.init({
+    once: true,
+    offset: 50,
+    duration: 850,
+    easing: 'ease-out-sine',
+  });
+
+  /* ── Swiper ── */
+  new Swiper('.product-swiper', {
+    slidesPerView: 1.2,
+    spaceBetween: 14,
+    grabCursor: true,
+    navigation: {
+      nextEl: '.swiper-button-next',
+      prevEl: '.swiper-button-prev',
+    },
+    pagination: {
+      el: '.swiper-pagination',
+      clickable: true,
+      dynamicBullets: true,
+    },
+    breakpoints: {
+      400:  { slidesPerView: 1.5,  spaceBetween: 16 },
+      520:  { slidesPerView: 1.8,  spaceBetween: 20 },
+      768:  { slidesPerView: 2.4,  spaceBetween: 24 },
+      1024: { slidesPerView: 3.2,  spaceBetween: 28 },
+      1280: { slidesPerView: 4,    spaceBetween: 32 },
+    },
+  });
+
+  /* ── Header on scroll ── */
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 70) {
+      header.style.cssText =
+        'background:rgba(8,8,8,0.92);backdrop-filter:blur(14px);' +
+        '-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,0.07);' +
+        'padding-top:14px;padding-bottom:14px;';
+    } else {
+      header.style.cssText = 'padding-top:24px;padding-bottom:24px;';
+    }
+  }, { passive: true });
+
+  /* ── Hero parallax (desktop only — skip on touch/mobile for perf) ── */
+  const heroImg = document.getElementById('hero-img');
+  const isTouchDevice = window.matchMedia('(hover: none)').matches;
+  if (!isTouchDevice) {
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (heroImg && y < window.innerHeight) {
+        heroImg.style.transform = `scale(1.1) translateY(${y * 0.22}px)`;
+      }
+    }, { passive: true });
+  }
+
+  /* ── Drawer ── */
+  function toggleDrawer() {
+    const drawer  = document.getElementById('drawer');
+    const overlay = document.getElementById('drawer-overlay');
+    const isOpen  = drawer.classList.contains('-translate-x-full');
+    if (isOpen) {
+      drawer.classList.remove('-translate-x-full');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      document.body.style.overflow = 'hidden';
+    } else {
+      drawer.classList.add('-translate-x-full');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      document.body.style.overflow = '';
+    }
+  }
+</script>
+</body>
+</html>
