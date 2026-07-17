@@ -177,6 +177,38 @@
     .card-img { transition: none !important; transform: none !important; }
   }
 
+  /* ── Checkout form controls ── */
+  .le-input {
+    width: 100%;
+    background: #141414;
+    border: 1px solid rgba(255,255,255,0.10);
+    color: #fff;
+    font-size: 14px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .le-input::placeholder { color: rgba(255,255,255,0.25); }
+  .le-input:focus {
+    outline: none;
+    border-color: #B89A67;
+    box-shadow: 0 0 0 3px rgba(184,154,103,0.15);
+  }
+  .le-input:user-invalid { border-color: rgba(239,68,68,0.6); }
+  .pay-opt {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 12px 6px; border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 8px; cursor: pointer; color: rgba(255,255,255,0.6);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    transition: all 0.2s ease;
+  }
+  .pay-opt:hover { border-color: rgba(184,154,103,0.5); color: #fff; }
+  .pay-opt:has(input:checked) {
+    border-color: #B89A67; color: #B89A67;
+    background: rgba(184,154,103,0.08);
+  }
+  #checkout-success.is-shown { display: flex !important; }
+
   /* Swiper pagination dots */
   .swiper-pagination-bullet {
     background: rgba(255,255,255,0.3) !important;
@@ -810,6 +842,123 @@
 </aside>
 
 <!-- ═══════════════════════════════════════
+     CHECKOUT MODAL
+════════════════════════════════════════ -->
+<div id="checkout-modal" class="fixed inset-0 z-[210] hidden items-center justify-center p-3 sm:p-6">
+  <div class="checkout-overlay absolute inset-0 overlay-blur opacity-0 transition-opacity duration-300" onclick="closeCheckout()"></div>
+  <div class="checkout-panel relative w-full max-w-5xl max-h-[94vh] overflow-y-auto cart-scroll bg-dark3 border border-white/10 rounded-2xl opacity-0 scale-95">
+    <button onclick="closeCheckout()" aria-label="Close" class="absolute top-3 right-3 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/50 text-white hover:text-gold hover:bg-black/70 transition-colors">
+      <span class="material-symbols-outlined text-[20px]">close</span>
+    </button>
+
+    <form id="checkout-form" onsubmit="placeOrder(event)" class="grid md:grid-cols-[1.4fr_1fr]">
+      <!-- LEFT: form fields -->
+      <div class="p-6 md:p-9 md:border-r border-white/10">
+        <h3 class="font-serif text-2xl text-white mb-1">Checkout</h3>
+        <p class="text-white/40 text-[12px] mb-7">Demo store &mdash; no real payment is processed.</p>
+
+        <!-- Contact -->
+        <p class="text-gold text-[11px] uppercase tracking-[0.2em] mb-4">1 &middot; Contact</p>
+        <div class="grid sm:grid-cols-2 gap-4 mb-8">
+          <div class="sm:col-span-2">
+            <label class="block text-white/50 text-[11px] mb-1.5">Full name <span class="text-gold">*</span></label>
+            <input name="name" required autocomplete="name" class="le-input" placeholder="Jane Doe"/>
+          </div>
+          <div>
+            <label class="block text-white/50 text-[11px] mb-1.5">Email <span class="text-gold">*</span></label>
+            <input name="email" type="email" required autocomplete="email" class="le-input" placeholder="jane@email.com"/>
+          </div>
+          <div>
+            <label class="block text-white/50 text-[11px] mb-1.5">Phone <span class="text-gold">*</span></label>
+            <input name="phone" type="tel" required autocomplete="tel" class="le-input" placeholder="+1 555 000 0000"/>
+          </div>
+        </div>
+
+        <!-- Shipping -->
+        <p class="text-gold text-[11px] uppercase tracking-[0.2em] mb-4">2 &middot; Shipping address</p>
+        <div class="grid sm:grid-cols-2 gap-4 mb-8">
+          <div class="sm:col-span-2">
+            <label class="block text-white/50 text-[11px] mb-1.5">Street address <span class="text-gold">*</span></label>
+            <input name="address" required autocomplete="street-address" class="le-input" placeholder="123 Melody Lane, Apt 4"/>
+          </div>
+          <div>
+            <label class="block text-white/50 text-[11px] mb-1.5">City <span class="text-gold">*</span></label>
+            <input name="city" required autocomplete="address-level2" class="le-input" placeholder="New York"/>
+          </div>
+          <div>
+            <label class="block text-white/50 text-[11px] mb-1.5">State / Region <span class="text-gold">*</span></label>
+            <input name="region" required autocomplete="address-level1" class="le-input" placeholder="NY"/>
+          </div>
+          <div>
+            <label class="block text-white/50 text-[11px] mb-1.5">ZIP / Postcode <span class="text-gold">*</span></label>
+            <input name="zip" required autocomplete="postal-code" inputmode="numeric" class="le-input" placeholder="10001"/>
+          </div>
+          <div>
+            <label class="block text-white/50 text-[11px] mb-1.5">Country <span class="text-gold">*</span></label>
+            <input name="country" required autocomplete="country-name" class="le-input" placeholder="United States"/>
+          </div>
+        </div>
+
+        <!-- Payment -->
+        <p class="text-gold text-[11px] uppercase tracking-[0.2em] mb-4">3 &middot; Payment method</p>
+        <div class="grid grid-cols-3 gap-2 mb-5">
+          <label class="pay-opt"><input type="radio" name="pay" value="card" checked onchange="togglePay()" class="sr-only"/><span class="material-symbols-outlined text-[20px]">credit_card</span>Card</label>
+          <label class="pay-opt"><input type="radio" name="pay" value="paypal" onchange="togglePay()" class="sr-only"/><span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>PayPal</label>
+          <label class="pay-opt"><input type="radio" name="pay" value="bank" onchange="togglePay()" class="sr-only"/><span class="material-symbols-outlined text-[20px]">account_balance</span>Bank</label>
+        </div>
+
+        <div id="pay-card" class="grid sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-white/50 text-[11px] mb-1.5">Card number</label>
+            <input name="card" inputmode="numeric" maxlength="19" class="le-input" placeholder="4242 4242 4242 4242"/>
+          </div>
+          <div>
+            <label class="block text-white/50 text-[11px] mb-1.5">Expiry</label>
+            <input name="exp" class="le-input" placeholder="MM / YY"/>
+          </div>
+          <div>
+            <label class="block text-white/50 text-[11px] mb-1.5">CVC</label>
+            <input name="cvc" inputmode="numeric" maxlength="4" class="le-input" placeholder="123"/>
+          </div>
+          <p class="sm:col-span-2 text-white/30 text-[10px] flex items-center gap-1">
+            <span class="material-symbols-outlined text-[13px]">lock</span>
+            Demo only &mdash; do not enter real card details. Nothing is sent or stored.
+          </p>
+        </div>
+        <p id="pay-paypal" class="hidden text-white/50 text-[12px] leading-relaxed">You'll be redirected to PayPal to complete payment after placing the order. <span class="text-white/30">(Demo &mdash; no redirect.)</span></p>
+        <p id="pay-bank" class="hidden text-white/50 text-[12px] leading-relaxed">Bank transfer instructions will be emailed to you after placing the order. <span class="text-white/30">(Demo &mdash; no email sent.)</span></p>
+      </div>
+
+      <!-- RIGHT: order summary -->
+      <div class="p-6 md:p-9 bg-dark2">
+        <p class="text-gold text-[11px] uppercase tracking-[0.2em] mb-5">Order summary</p>
+        <div id="checkout-items" class="mb-5"></div>
+        <div class="space-y-2 border-t border-white/10 pt-4 text-[13px]">
+          <div class="flex justify-between text-white/50"><span>Subtotal</span><span id="co-subtotal">$0</span></div>
+          <div class="flex justify-between text-white/50"><span>Shipping</span><span class="text-gold">Free</span></div>
+          <div class="flex justify-between text-white/50"><span>Tax (est. 8%)</span><span id="co-tax">$0</span></div>
+          <div class="flex justify-between text-white text-base font-medium pt-2 border-t border-white/10 mt-2"><span>Total</span><span id="co-total" class="text-gold">$0</span></div>
+        </div>
+        <button type="submit" class="mt-7 w-full bg-gold text-black py-4 text-[12px] uppercase tracking-[0.18em] font-semibold hover:bg-[#c9ac7d] transition-colors flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">lock</span> Place order
+        </button>
+        <button type="button" onclick="closeCheckout()" class="mt-3 w-full text-white/45 text-[11px] uppercase tracking-[0.16em] hover:text-white transition-colors py-2">Back to cart</button>
+      </div>
+    </form>
+
+    <!-- Success state -->
+    <div id="checkout-success" class="hidden absolute inset-0 bg-dark3 rounded-2xl flex-col items-center justify-center text-center p-8">
+      <div class="w-16 h-16 rounded-full bg-gold/15 flex items-center justify-center mb-5">
+        <span class="material-symbols-outlined text-gold text-4xl">check_circle</span>
+      </div>
+      <h3 class="font-serif text-2xl text-white mb-2">Order placed</h3>
+      <p id="success-msg" class="text-white/50 text-sm max-w-sm mb-6"></p>
+      <button onclick="closeCheckout()" class="bg-gold text-black px-8 py-3 text-[12px] uppercase tracking-[0.18em] font-semibold hover:bg-[#c9ac7d] transition-colors">Continue shopping</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
      SCRIPTS
 ════════════════════════════════════════ -->
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
@@ -995,9 +1144,102 @@
     document.getElementById('cart-panel').classList.add('translate-x-full');
     if (document.getElementById('product-modal').classList.contains('hidden')) document.body.classList.remove('no-scroll');
   }
+  /* ═══════════════════════════════════════
+     CHECKOUT
+  ═══════════════════════════════════════ */
+  const TAX_RATE = 0.08;
+
+  function renderCheckout() {
+    const wrap = document.getElementById('checkout-items');
+    wrap.innerHTML = cart.map(l => {
+      const p = PRODUCTS[l.id];
+      return '<div class="flex gap-3 py-3 border-b border-white/[0.06]">'
+        + '<div class="relative w-12 h-14 bg-dark4 rounded flex-shrink-0 flex items-center justify-center overflow-hidden">'
+        + '<img src="' + p.img + '" alt="" class="w-full h-full object-contain p-1"/>'
+        + '<span class="absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 bg-gold text-black text-[10px] font-bold leading-[16px] text-center rounded-full">' + l.qty + '</span></div>'
+        + '<div class="flex-1 min-w-0">'
+        + '<h4 class="text-white text-[13px] font-medium truncate">' + p.name + '</h4>'
+        + '<div class="flex items-center gap-2 mt-1.5">'
+        + '<button type="button" onclick="changeQty(\'' + l.id + '\',-1); renderCheckout();" class="w-5 h-5 flex items-center justify-center border border-white/15 text-white/70 hover:border-gold hover:text-gold transition-colors rounded text-xs">&minus;</button>'
+        + '<span class="text-white text-[12px] w-4 text-center">' + l.qty + '</span>'
+        + '<button type="button" onclick="changeQty(\'' + l.id + '\',1); renderCheckout();" class="w-5 h-5 flex items-center justify-center border border-white/15 text-white/70 hover:border-gold hover:text-gold transition-colors rounded text-xs">+</button>'
+        + '</div></div>'
+        + '<span class="text-gold text-[13px] whitespace-nowrap">' + fmt(p.price * l.qty) + '</span>'
+        + '</div>';
+    }).join('');
+    const sub = cartTotal();
+    const tax = Math.round(sub * TAX_RATE);
+    document.getElementById('co-subtotal').textContent = fmt(sub);
+    document.getElementById('co-tax').textContent = fmt(tax);
+    document.getElementById('co-total').textContent = fmt(sub + tax);
+    // if cart emptied from within checkout, drop back to cart
+    if (!cart.length) { closeCheckout(); openCart(); }
+  }
+
+  function togglePay() {
+    const v = document.querySelector('input[name="pay"]:checked').value;
+    document.getElementById('pay-card').style.display   = v === 'card'   ? '' : 'none';
+    document.getElementById('pay-paypal').classList.toggle('hidden', v !== 'paypal');
+    document.getElementById('pay-bank').classList.toggle('hidden', v !== 'bank');
+    // card fields only required when paying by card
+    ['card','exp','cvc'].forEach(n => {
+      const el = document.querySelector('[name="' + n + '"]');
+      if (el) el.required = (v === 'card');
+    });
+  }
+
   function checkout() {
     if (!cart.length) return;
-    alert('Thank you! This is a demo store — checkout is not connected to a payment provider.\n\nOrder total: ' + fmt(cartTotal()));
+    closeCart();
+    openCheckout();
+  }
+  function openCheckout() {
+    if (!cart.length) return;
+    document.getElementById('checkout-form').style.display = 'grid';
+    document.getElementById('checkout-success').classList.remove('is-shown');
+    renderCheckout();
+    togglePay();
+    const modal = document.getElementById('checkout-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.classList.add('no-scroll');
+    requestAnimationFrame(() => {
+      modal.querySelector('.checkout-overlay').classList.remove('opacity-0');
+      const panel = modal.querySelector('.checkout-panel');
+      panel.classList.remove('opacity-0', 'scale-95');
+    });
+  }
+  function closeCheckout() {
+    const modal = document.getElementById('checkout-modal');
+    modal.querySelector('.checkout-overlay').classList.add('opacity-0');
+    const panel = modal.querySelector('.checkout-panel');
+    panel.classList.add('opacity-0', 'scale-95');
+    setTimeout(() => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.classList.remove('no-scroll');
+    }, 300);
+  }
+
+  function placeOrder(e) {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    const data = Object.fromEntries(new FormData(f).entries());
+    const sub = cartTotal();
+    const total = sub + Math.round(sub * TAX_RATE);
+    const payLabel = { card: 'Card', paypal: 'PayPal', bank: 'Bank transfer' }[data.pay] || data.pay;
+    // Demo only: no data leaves the browser.
+    document.getElementById('success-msg').textContent =
+      'Thank you, ' + data.name.split(' ')[0] + '! Your order of ' + cartCount()
+      + ' item' + (cartCount() > 1 ? 's' : '') + ' (' + fmt(total) + ', ' + payLabel
+      + ') is confirmed. A confirmation will be sent to ' + data.email
+      + '. This is a demo store — no payment was processed.';
+    document.getElementById('checkout-form').style.display = 'none';
+    document.getElementById('checkout-success').classList.add('is-shown');
+    // empty cart
+    cart = []; saveCart(); renderCart();
+    f.reset();
   }
 
   /* ═══════════════════════════════════════
@@ -1055,7 +1297,8 @@
   /* Close overlays with Escape */
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (!document.getElementById('product-modal').classList.contains('hidden')) closeProduct();
+      if (!document.getElementById('checkout-modal').classList.contains('hidden')) closeCheckout();
+      else if (!document.getElementById('product-modal').classList.contains('hidden')) closeProduct();
       else if (!document.getElementById('cart-panel').classList.contains('translate-x-full')) closeCart();
     }
   });
