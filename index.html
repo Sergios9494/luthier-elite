@@ -145,13 +145,36 @@
     .swiper-button-next { display: none !important; }
   }
 
-  /* On touch devices: cards always full color, Quick View always visible */
+  /* On touch devices: Quick View always visible */
   @media (hover: none) {
-    .product-card img {
-      filter: none !important;
-      -webkit-filter: none !important;
-    }
     .touch-quick-view { transform: translateY(0) !important; }
+  }
+
+  /* ── Interactive product images (full color + cursor tilt) ── */
+  .card-media { perspective: 900px; }
+  .card-img {
+    transform-style: preserve-3d;
+    transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), filter 0.4s ease;
+    will-change: transform;
+    filter: drop-shadow(0 18px 26px rgba(0,0,0,0.55));
+  }
+  .product-card:hover .card-img { filter: drop-shadow(0 26px 40px rgba(184,154,103,0.35)); }
+  /* When JS isn't driving the tilt, hover still lifts/zooms the image */
+  @media (hover: hover) {
+    .product-card:not(.is-tilting):hover .card-img { transform: scale(1.07) translateY(-6px); }
+  }
+
+  /* ── Modal + Cart shared ── */
+  .overlay-blur { background: rgba(0,0,0,0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .spec-row { border-bottom: 1px solid rgba(255,255,255,0.06); }
+  #product-modal .modal-panel,
+  #cart-panel { transition: transform 0.45s cubic-bezier(0.22,1,0.36,1), opacity 0.35s ease; }
+  .no-scroll { overflow: hidden; }
+  .cart-scroll::-webkit-scrollbar { width: 5px; }
+  .cart-scroll::-webkit-scrollbar-thumb { background: rgba(184,154,103,0.4); border-radius: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-img { transition: none !important; transform: none !important; }
   }
 
   /* Swiper pagination dots */
@@ -199,9 +222,9 @@
       <button class="p-2 text-white hover:text-gold transition-colors hidden sm:block">
         <span class="material-symbols-outlined text-[22px]">search</span>
       </button>
-      <button class="p-2 -mr-2 text-white hover:text-gold transition-colors relative">
+      <button onclick="openCart()" aria-label="Open cart" class="p-2 -mr-2 text-white hover:text-gold transition-colors relative">
         <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
-        <span class="absolute top-1 right-1 w-[6px] h-[6px] bg-gold rounded-full"></span>
+        <span id="cart-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-[3px] bg-gold text-black text-[10px] font-bold leading-[16px] text-center rounded-full">0</span>
       </button>
     </div>
   </div>
@@ -356,13 +379,11 @@
 
           <!-- Card 1 -->
           <div class="swiper-slide">
-            <div class="product-card group cursor-pointer" data-aos="fade-up" data-aos-delay="0">
-              <div class="bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
+            <div class="product-card group cursor-pointer" data-product-id="g1" onclick="openProduct('g1')" data-aos="fade-up" data-aos-delay="0">
+              <div class="card-media bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
                 <img src="guitar-1.png"
                      alt="Excel SS Limited"
-                     class="w-full h-full object-contain p-8 transition-all duration-700
-                            group-hover:scale-105 sm:grayscale sm:brightness-75
-                            sm:group-hover:grayscale-0 sm:group-hover:brightness-100"/>
+                     class="card-img w-full h-full object-contain p-8"/>
                 <div class="touch-quick-view absolute inset-x-0 bottom-0 bg-gold text-black
                             text-center py-3 text-[11px] uppercase tracking-[0.18em] font-semibold
                             sm:translate-y-full group-hover:translate-y-0 transition-transform duration-300">
@@ -377,13 +398,11 @@
 
           <!-- Card 2 -->
           <div class="swiper-slide">
-            <div class="product-card group cursor-pointer" data-aos="fade-up" data-aos-delay="60">
-              <div class="bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
+            <div class="product-card group cursor-pointer" data-product-id="g2" onclick="openProduct('g2')" data-aos="fade-up" data-aos-delay="60">
+              <div class="card-media bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
                 <img src="guitar-2.png"
                      alt="Deluxe Atlantic"
-                     class="w-full h-full object-contain p-8 transition-all duration-700
-                            group-hover:scale-105 sm:grayscale sm:brightness-75
-                            sm:group-hover:grayscale-0 sm:group-hover:brightness-100"/>
+                     class="card-img w-full h-full object-contain p-8"/>
                 <div class="touch-quick-view absolute inset-x-0 bottom-0 bg-gold text-black
                             text-center py-3 text-[11px] uppercase tracking-[0.18em] font-semibold
                             sm:translate-y-full group-hover:translate-y-0 transition-transform duration-300">
@@ -391,20 +410,18 @@
                 </div>
               </div>
               <h4 class="text-white text-sm font-medium mb-1">Deluxe Atlantic</h4>
-              <p class="text-white/35 text-[11px] mb-2">Solid Body &middot; Midnight Blue</p>
+              <p class="text-white/35 text-[11px] mb-2">Hollow Body &middot; Honey Blonde</p>
               <p class="text-gold text-sm font-medium">$1,899</p>
             </div>
           </div>
 
           <!-- Card 3 -->
           <div class="swiper-slide">
-            <div class="product-card group cursor-pointer" data-aos="fade-up" data-aos-delay="120">
-              <div class="bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
+            <div class="product-card group cursor-pointer" data-product-id="g3" onclick="openProduct('g3')" data-aos="fade-up" data-aos-delay="120">
+              <div class="card-media bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
                 <img src="guitar-3.png"
                      alt="Excel 16 Jazz"
-                     class="w-full h-full object-contain p-8 transition-all duration-700
-                            group-hover:scale-105 sm:grayscale sm:brightness-75
-                            sm:group-hover:grayscale-0 sm:group-hover:brightness-100"/>
+                     class="card-img w-full h-full object-contain p-8"/>
                 <div class="touch-quick-view absolute inset-x-0 bottom-0 bg-gold text-black
                             text-center py-3 text-[11px] uppercase tracking-[0.18em] font-semibold
                             sm:translate-y-full group-hover:translate-y-0 transition-transform duration-300">
@@ -412,20 +429,18 @@
                 </div>
               </div>
               <h4 class="text-white text-sm font-medium mb-1">Excel 16 Jazz</h4>
-              <p class="text-white/35 text-[11px] mb-2">Hollow Body &middot; Vintage Sunburst</p>
+              <p class="text-white/35 text-[11px] mb-2">Hollow Body &middot; Onyx Black</p>
               <p class="text-gold text-sm font-medium">$2,499</p>
             </div>
           </div>
 
           <!-- Card 4 -->
           <div class="swiper-slide">
-            <div class="product-card group cursor-pointer" data-aos="fade-up" data-aos-delay="180">
-              <div class="bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
+            <div class="product-card group cursor-pointer" data-product-id="g4" onclick="openProduct('g4')" data-aos="fade-up" data-aos-delay="180">
+              <div class="card-media bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
                 <img src="guitar-4.png"
                      alt="Premier Gramercy"
-                     class="w-full h-full object-contain p-8 transition-all duration-700
-                            group-hover:scale-105 sm:grayscale sm:brightness-75
-                            sm:group-hover:grayscale-0 sm:group-hover:brightness-100"/>
+                     class="card-img w-full h-full object-contain p-8"/>
                 <div class="touch-quick-view absolute inset-x-0 bottom-0 bg-gold text-black
                             text-center py-3 text-[11px] uppercase tracking-[0.18em] font-semibold
                             sm:translate-y-full group-hover:translate-y-0 transition-transform duration-300">
@@ -433,20 +448,18 @@
                 </div>
               </div>
               <h4 class="text-white text-sm font-medium mb-1">Premier Gramercy</h4>
-              <p class="text-white/35 text-[11px] mb-2">Acoustic &middot; Natural Blonde</p>
+              <p class="text-white/35 text-[11px] mb-2">Semi-Hollow &middot; Cherry Red</p>
               <p class="text-gold text-sm font-medium">$1,499</p>
             </div>
           </div>
 
           <!-- Card 5 -->
           <div class="swiper-slide">
-            <div class="product-card group cursor-pointer" data-aos="fade-up" data-aos-delay="240">
-              <div class="bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
+            <div class="product-card group cursor-pointer" data-product-id="g5" onclick="openProduct('g5')" data-aos="fade-up" data-aos-delay="240">
+              <div class="card-media bg-dark4 aspect-[3/4] overflow-hidden relative mb-5">
                 <img src="guitar-5.png"
                      alt="Excel DC Standard"
-                     class="w-full h-full object-contain p-8 transition-all duration-700
-                            group-hover:scale-105 sm:grayscale sm:brightness-75
-                            sm:group-hover:grayscale-0 sm:group-hover:brightness-100"/>
+                     class="card-img w-full h-full object-contain p-8"/>
                 <div class="touch-quick-view absolute inset-x-0 bottom-0 bg-gold text-black
                             text-center py-3 text-[11px] uppercase tracking-[0.18em] font-semibold
                             sm:translate-y-full group-hover:translate-y-0 transition-transform duration-300">
@@ -454,7 +467,7 @@
                 </div>
               </div>
               <h4 class="text-white text-sm font-medium mb-1">Excel DC Standard</h4>
-              <p class="text-white/35 text-[11px] mb-2">Semi-Hollow &middot; Cherry Red</p>
+              <p class="text-white/35 text-[11px] mb-2">Solid Body &middot; Midnight Blue</p>
               <p class="text-gold text-sm font-medium">$1,799</p>
             </div>
           </div>
@@ -743,6 +756,60 @@
 </footer>
 
 <!-- ═══════════════════════════════════════
+     PRODUCT DETAIL MODAL
+════════════════════════════════════════ -->
+<div id="product-modal" class="fixed inset-0 z-[200] hidden items-center justify-center p-4 sm:p-6">
+  <div class="modal-overlay absolute inset-0 overlay-blur opacity-0 transition-opacity duration-300" onclick="closeProduct()"></div>
+  <div class="modal-panel relative w-full max-w-4xl max-h-[92vh] overflow-y-auto cart-scroll bg-dark3 border border-white/10 rounded-2xl opacity-0 scale-95">
+    <button onclick="closeProduct()" aria-label="Close" class="absolute top-3 right-3 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/50 text-white hover:text-gold hover:bg-black/70 transition-colors">
+      <span class="material-symbols-outlined text-[20px]">close</span>
+    </button>
+    <div class="grid md:grid-cols-2">
+      <div class="bg-dark4 flex items-center justify-center p-8 md:p-10 min-h-[300px]">
+        <img id="modal-img" src="" alt="" class="max-h-[240px] md:max-h-[440px] w-auto object-contain" style="filter:drop-shadow(0 22px 34px rgba(0,0,0,0.6));"/>
+      </div>
+      <div class="p-7 md:p-9">
+        <span id="modal-eyebrow" class="text-gold text-[11px] uppercase tracking-[0.22em] block mb-3"></span>
+        <h3 id="modal-name" class="font-serif text-2xl md:text-3xl text-white mb-2"></h3>
+        <p id="modal-price" class="text-gold text-lg font-medium mb-5"></p>
+        <p id="modal-desc" class="text-white/50 text-sm leading-relaxed mb-6"></p>
+        <div id="modal-specs" class="mb-2"></div>
+        <button id="modal-add" onclick="addCurrentToCart()" class="mt-7 w-full bg-gold text-black py-4 text-[12px] uppercase tracking-[0.18em] font-semibold hover:bg-[#c9ac7d] transition-colors flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+          Add to Cart
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CART DRAWER
+════════════════════════════════════════ -->
+<div id="cart-overlay" class="fixed inset-0 z-[190] overlay-blur opacity-0 pointer-events-none transition-opacity duration-300" onclick="closeCart()"></div>
+<aside id="cart-panel" class="fixed top-0 right-0 z-[195] h-full w-full max-w-[400px] bg-dark2 border-l border-white/10 translate-x-full flex flex-col shadow-2xl">
+  <div class="flex items-center justify-between px-6 py-5 border-b border-white/10">
+    <h3 class="font-serif text-lg text-white flex items-center gap-2">
+      <span class="material-symbols-outlined text-[20px] text-gold">shopping_bag</span> Your Cart
+    </h3>
+    <button onclick="closeCart()" aria-label="Close cart" class="text-white/60 hover:text-gold transition-colors">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+  <div id="cart-items" class="flex-1 overflow-y-auto cart-scroll px-5 py-4"></div>
+  <div id="cart-footer" class="border-t border-white/10 px-6 py-5">
+    <div class="flex justify-between items-baseline mb-4">
+      <span class="text-white/50 text-[12px] uppercase tracking-[0.18em]">Subtotal</span>
+      <span id="cart-subtotal" class="text-gold text-xl font-medium">$0</span>
+    </div>
+    <button onclick="checkout()" class="w-full bg-gold text-black py-4 text-[12px] uppercase tracking-[0.18em] font-semibold hover:bg-[#c9ac7d] transition-colors">
+      Checkout
+    </button>
+    <p class="text-white/30 text-[10px] text-center mt-3">Free insured shipping &middot; 30-day returns</p>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════
      SCRIPTS
 ════════════════════════════════════════ -->
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
@@ -820,6 +887,205 @@
       document.body.style.overflow = '';
     }
   }
+
+  /* ═══════════════════════════════════════
+     PRODUCT CATALOG DATA
+  ═══════════════════════════════════════ */
+  const PRODUCTS = {
+    g1: {
+      name: 'Excel SS Limited', eyebrow: 'Signature Series', price: 2199, img: 'guitar-1.png',
+      desc: 'A limited-run semi-hollow archtop with a hand-carved spruce top and figured maple back. Warm, articulate, and built for the modern jazz player who values vintage voicing.',
+      specs: { Body: 'Semi-hollow, figured maple', Top: 'Hand-carved solid spruce', Neck: 'Mahogany, set-in', Fingerboard: 'Bound ebony, 22 frets', Pickups: 'Twin custom humbuckers', Finish: 'Honey Sunburst nitro gloss', Scale: '25.5"', Hardware: 'Gold-plated' }
+    },
+    g2: {
+      name: 'Deluxe Atlantic', eyebrow: 'Archtop Collection', price: 1899, img: 'guitar-2.png',
+      desc: 'A fully hollow single-cutaway archtop in glowing honey blonde. Floating bridge and hand-fitted f-holes deliver an airy acoustic resonance amplified by a floating pickup.',
+      specs: { Body: 'Fully hollow flamed maple', Top: 'Carved spruce, f-holes', Neck: 'Maple, set-in', Fingerboard: 'Ebony, 20 frets', Pickups: 'Floating mini-humbucker', Finish: 'Honey Blonde gloss', Scale: '25"', Hardware: 'Gold, ebony tailpiece' }
+    },
+    g3: {
+      name: 'Excel 16 Jazz', eyebrow: 'Archtop Collection', price: 2499, img: 'guitar-3.png',
+      desc: 'A 16-inch full-depth hollow body finished in deep onyx black. The definitive big-band jazz box — thick, dark, and endlessly dynamic across the neck.',
+      specs: { Body: 'Full hollow, 16" lower bout', Top: 'Carved solid spruce', Neck: 'Three-piece maple', Fingerboard: 'Ebony, block inlays', Pickups: 'Dual floating humbuckers', Finish: 'Onyx Black gloss', Scale: '25.5"', Hardware: 'Gold-plated' }
+    },
+    g4: {
+      name: 'Premier Gramercy', eyebrow: 'Premier Series', price: 1499, img: 'guitar-4.png',
+      desc: 'A striking cherry-red semi-hollow with a center block for feedback resistance. Equal parts blues machine and refined studio workhorse.',
+      specs: { Body: 'Semi-hollow, center block', Top: 'Laminated flame maple', Neck: 'Mahogany, rounded C', Fingerboard: 'Rosewood, 22 frets', Pickups: 'Twin PAF-style humbuckers', Finish: 'Cherry Red gloss', Scale: '24.75"', Hardware: 'Nickel' }
+    },
+    g5: {
+      name: 'Excel DC Standard', eyebrow: 'Signature Series', price: 1799, img: 'guitar-5.png',
+      desc: 'A double-cutaway solid body in midnight blue with effortless upper-fret access. Punchy, versatile, and equally at home on stage or in the studio.',
+      specs: { Body: 'Solid mahogany, double cut', Top: 'Carved maple cap', Neck: 'Mahogany, set-in', Fingerboard: 'Ebony, 22 frets', Pickups: 'Twin humbuckers, coil-split', Finish: 'Midnight Blue metallic', Scale: '25.5"', Hardware: 'Chrome' }
+    }
+  };
+  const fmt = n => '$' + n.toLocaleString('en-US');
+
+  /* ═══════════════════════════════════════
+     CART STATE (persisted to localStorage)
+  ═══════════════════════════════════════ */
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem('le_cart') || '[]'); } catch (e) { cart = []; }
+  const saveCart = () => localStorage.setItem('le_cart', JSON.stringify(cart));
+
+  function addToCart(id) {
+    const line = cart.find(l => l.id === id);
+    if (line) line.qty++; else cart.push({ id, qty: 1 });
+    saveCart(); renderCart(); bumpBadge();
+  }
+  function changeQty(id, delta) {
+    const line = cart.find(l => l.id === id);
+    if (!line) return;
+    line.qty += delta;
+    if (line.qty <= 0) cart = cart.filter(l => l.id !== id);
+    saveCart(); renderCart();
+  }
+  function cartCount() { return cart.reduce((s, l) => s + l.qty, 0); }
+  function cartTotal() { return cart.reduce((s, l) => s + PRODUCTS[l.id].price * l.qty, 0); }
+
+  function renderCart() {
+    const badge = document.getElementById('cart-badge');
+    const n = cartCount();
+    if (n > 0) { badge.textContent = n; badge.classList.remove('hidden'); }
+    else badge.classList.add('hidden');
+
+    const wrap = document.getElementById('cart-items');
+    if (!cart.length) {
+      wrap.innerHTML = '<div class="h-full flex flex-col items-center justify-center text-center py-20">'
+        + '<span class="material-symbols-outlined text-white/15 text-5xl mb-4">shopping_bag</span>'
+        + '<p class="text-white/40 text-sm">Your cart is empty</p>'
+        + '<button onclick="closeCart()" class="mt-4 text-gold text-[11px] uppercase tracking-[0.18em] hover:underline">Browse the collection</button>'
+        + '</div>';
+    } else {
+      wrap.innerHTML = cart.map(l => {
+        const p = PRODUCTS[l.id];
+        return '<div class="flex gap-4 py-4 border-b border-white/[0.06]">'
+          + '<div class="w-16 h-20 bg-dark4 rounded flex-shrink-0 flex items-center justify-center overflow-hidden">'
+          + '<img src="' + p.img + '" alt="" class="w-full h-full object-contain p-1.5"/></div>'
+          + '<div class="flex-1 min-w-0">'
+          + '<h4 class="text-white text-sm font-medium truncate">' + p.name + '</h4>'
+          + '<p class="text-gold text-sm mt-0.5">' + fmt(p.price) + '</p>'
+          + '<div class="flex items-center gap-3 mt-2">'
+          + '<button onclick="changeQty(\'' + l.id + '\',-1)" class="w-6 h-6 flex items-center justify-center border border-white/15 text-white/70 hover:border-gold hover:text-gold transition-colors rounded">&minus;</button>'
+          + '<span class="text-white text-sm w-5 text-center">' + l.qty + '</span>'
+          + '<button onclick="changeQty(\'' + l.id + '\',1)" class="w-6 h-6 flex items-center justify-center border border-white/15 text-white/70 hover:border-gold hover:text-gold transition-colors rounded">+</button>'
+          + '</div></div>'
+          + '<button onclick="changeQty(\'' + l.id + '\',-' + l.qty + ')" aria-label="Remove" class="text-white/25 hover:text-red-400 transition-colors self-start">'
+          + '<span class="material-symbols-outlined text-[18px]">delete</span></button>'
+          + '</div>';
+      }).join('');
+    }
+    document.getElementById('cart-subtotal').textContent = fmt(cartTotal());
+    document.getElementById('cart-footer').style.display = cart.length ? '' : 'none';
+  }
+
+  function bumpBadge() {
+    const b = document.getElementById('cart-badge');
+    b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+  }
+
+  /* ── Cart open/close ── */
+  function openCart() {
+    renderCart();
+    document.getElementById('cart-overlay').classList.remove('opacity-0', 'pointer-events-none');
+    document.getElementById('cart-panel').classList.remove('translate-x-full');
+    document.body.classList.add('no-scroll');
+  }
+  function closeCart() {
+    document.getElementById('cart-overlay').classList.add('opacity-0', 'pointer-events-none');
+    document.getElementById('cart-panel').classList.add('translate-x-full');
+    if (document.getElementById('product-modal').classList.contains('hidden')) document.body.classList.remove('no-scroll');
+  }
+  function checkout() {
+    if (!cart.length) return;
+    alert('Thank you! This is a demo store — checkout is not connected to a payment provider.\n\nOrder total: ' + fmt(cartTotal()));
+  }
+
+  /* ═══════════════════════════════════════
+     PRODUCT MODAL
+  ═══════════════════════════════════════ */
+  let currentProduct = null;
+  function openProduct(id) {
+    const p = PRODUCTS[id];
+    if (!p) return;
+    currentProduct = id;
+    document.getElementById('modal-img').src = p.img;
+    document.getElementById('modal-img').alt = p.name;
+    document.getElementById('modal-eyebrow').textContent = p.eyebrow;
+    document.getElementById('modal-name').textContent = p.name;
+    document.getElementById('modal-price').textContent = fmt(p.price);
+    document.getElementById('modal-desc').textContent = p.desc;
+    document.getElementById('modal-specs').innerHTML = Object.entries(p.specs).map(([k, v]) =>
+      '<div class="spec-row flex justify-between py-2.5 text-[13px]">'
+      + '<span class="text-white/40">' + k + '</span>'
+      + '<span class="text-white/85 text-right">' + v + '</span></div>'
+    ).join('');
+
+    const modal = document.getElementById('product-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.classList.add('no-scroll');
+    requestAnimationFrame(() => {
+      modal.querySelector('.modal-overlay').classList.remove('opacity-0');
+      const panel = modal.querySelector('.modal-panel');
+      panel.classList.remove('opacity-0', 'scale-95');
+    });
+  }
+  function closeProduct() {
+    const modal = document.getElementById('product-modal');
+    modal.querySelector('.modal-overlay').classList.add('opacity-0');
+    const panel = modal.querySelector('.modal-panel');
+    panel.classList.add('opacity-0', 'scale-95');
+    setTimeout(() => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (document.getElementById('cart-panel').classList.contains('translate-x-full')) document.body.classList.remove('no-scroll');
+    }, 300);
+  }
+  function addCurrentToCart() {
+    if (!currentProduct) return;
+    addToCart(currentProduct);
+    const btn = document.getElementById('modal-add');
+    btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check</span> Added';
+    setTimeout(() => {
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span> Add to Cart';
+    }, 1400);
+    setTimeout(() => { closeProduct(); openCart(); }, 550);
+  }
+
+  /* Close overlays with Escape */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!document.getElementById('product-modal').classList.contains('hidden')) closeProduct();
+      else if (!document.getElementById('cart-panel').classList.contains('translate-x-full')) closeCart();
+    }
+  });
+
+  /* ═══════════════════════════════════════
+     INTERACTIVE CURSOR TILT ON PRODUCT IMAGES
+  ═══════════════════════════════════════ */
+  if (window.matchMedia('(hover: hover)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.product-card').forEach(card => {
+      const img = card.querySelector('.card-img');
+      if (!img) return;
+      const media = card.querySelector('.card-media');
+      card.addEventListener('pointermove', e => {
+        const r = media.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;   // -0.5 .. 0.5
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.classList.add('is-tilting');
+        img.style.transform =
+          'perspective(900px) rotateY(' + (px * 14).toFixed(2) + 'deg) rotateX(' + (-py * 14).toFixed(2) + 'deg) '
+          + 'translate(' + (px * 12).toFixed(1) + 'px,' + (py * 12).toFixed(1) + 'px) scale(1.08)';
+      });
+      card.addEventListener('pointerleave', () => {
+        card.classList.remove('is-tilting');
+        img.style.transform = '';
+      });
+    });
+  }
+
+  /* Initial badge/cart paint */
+  renderCart();
 </script>
 </body>
 </html>
